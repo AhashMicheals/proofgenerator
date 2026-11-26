@@ -38,8 +38,14 @@ def test_full_pipeline():
     print("Generating Word Document...")
     docx_bytes = generate_word_document(processed_records)
     
-    out_docx_path = os.path.join(output_dir, "Staff_ID_Proof.docx")
+    excel_base_name = os.path.splitext(os.path.basename(excel_path))[0]
+    out_docx_path = os.path.join(output_dir, f"{excel_base_name}.docx")
     with open(out_docx_path, "wb") as f:
+        f.write(docx_bytes)
+        
+    # Also write Staff_ID_Proof.docx for compatibility with verification scripts
+    compat_docx_path = os.path.join(output_dir, "Staff_ID_Proof.docx")
+    with open(compat_docx_path, "wb") as f:
         f.write(docx_bytes)
         
     print(f"SUCCESS: Word Document generated at: {out_docx_path}")

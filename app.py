@@ -114,7 +114,7 @@ def main():
     3. Upload staff photos or a **.ZIP archive** containing 1000s of photos.
     4. Review preview table & validation metrics.
     5. Click **Generate Word Proof Document**.
-    6. Download `Staff_ID_Proof.docx`.
+    6. Download Word document proof (matches uploaded Excel filename).
     """)
 
     if not excel_file:
@@ -221,23 +221,37 @@ def main():
     # 6. Word Document Generation & Download
     st.subheader("3. Word Document Generation")
     
+    # Derive output Word document filename from uploaded Excel filename
+    excel_base_name = os.path.splitext(excel_file.name)[0] if excel_file and hasattr(excel_file, "name") else "Staff_ID_Proof"
+    download_filename = f"{excel_base_name}.docx"
+
+    # Reset generated doc state if a different Excel file is uploaded
+    if st.session_state.get("last_uploaded_excel") != excel_file.name:
+        st.session_state["last_uploaded_excel"] = excel_file.name
+        st.session_state.pop("docx_bytes", None)
+        st.session_state.pop("docx_generated", None)
+        st.session_state.pop("docx_filename", None)
+
     gen_btn = st.button("Generate Word Proof Document", key="gen_btn")
     
-    if gen_btn or st.session_state.get("docx_generated"):
+    if gen_btn:
         # Generate a Word document with 12 proof cards per A4 page in a 2×6 grid
         with st.spinner("Generating 2×6 grid (12 cards per A4 page) Word Proof Document..."):
             docx_bytes = generate_word_document(processed_records)
             st.session_state["docx_bytes"] = docx_bytes
             st.session_state["docx_generated"] = True
+            st.session_state["docx_filename"] = download_filename
 
+    if st.session_state.get("docx_generated") and "docx_bytes" in st.session_state:
         pages_count = (len(processed_records) + 11) // 12
         st.success("✓ Word document generated successfully!")
-        st.info(f"**Total Records:** {len(processed_records)} | **Pages Created:** {pages_count} (12 proof cards per A4 page in 2×6 grid)")
+        current_name = st.session_state.get("docx_filename", download_filename)
+        st.info(f"**Total Records:** {len(processed_records)} | **Pages Created:** {pages_count} (12 proof cards per A4 page in 2×6 grid) | **Output File:** `{current_name}`")
 
         st.download_button(
-            label="Download Staff_ID_Proof.docx",
+            label=f"Download {current_name}",
             data=st.session_state["docx_bytes"],
-            file_name="Staff_ID_Proof.docx",
+            file_name=current_name,
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             key="dl_btn"
         )

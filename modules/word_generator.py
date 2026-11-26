@@ -296,7 +296,7 @@ def build_staff_card(cell, record: Dict[str, Any]):
     p_corr.paragraph_format.space_before = Pt(1)
     p_corr.paragraph_format.space_after = Pt(0)
     p_corr.paragraph_format.line_spacing = 1.0
-    r_corr = p_corr.add_run("No of corrections _____")
+    r_corr = p_corr.add_run("No of corrections_____")
     r_corr.font.name = "Arial"
     r_corr.font.size = Pt(6.8)
     r_corr.font.bold = True
