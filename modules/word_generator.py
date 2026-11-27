@@ -1,4 +1,5 @@
 import io
+import xml.sax.saxutils
 from typing import List, Dict, Any
 import docx
 from docx.shared import Inches, Pt, RGBColor
@@ -37,11 +38,12 @@ def prevent_row_split(row):
     trPr = row._tr.get_or_add_trPr()
     trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
 
-def build_page_disclaimer_header(section, usable_width):
+def build_page_disclaimer_header(section, usable_width, excel_name: str = ""):
     """
     Builds the top bilingual disclaimer header box for each page:
     Left: Tamil disclaimer
     Right: English disclaimer
+    And optionally writes the Excel name centered between the disclaimer and proof cards.
     Repeats on each and every page automatically via Word section header.
     """
     header = section.header
@@ -91,12 +93,27 @@ def build_page_disclaimer_header(section, usable_width):
     r_eng.font.size = Pt(7.2)
     r_eng.font.name = "Arial"
 
+    # Write Excel Name centered between disclaimer and proof cards
+    if excel_name and str(excel_name).strip():
+        p_title = header.add_paragraph()
+        p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_title.paragraph_format.space_before = Pt(3)
+        p_title.paragraph_format.space_after = Pt(2)
+        p_title.paragraph_format.line_spacing = 1.0
+        
+        r_title = p_title.add_run(str(excel_name).strip().upper())
+        r_title.font.name = "Arial"
+        r_title.font.size = Pt(9.5)
+        r_title.font.bold = True
+        r_title.font.color.rgb = RGBColor(31, 73, 125) # Navy Blue Accent
 
-def generate_word_document(staff_records: List[Dict[str, Any]]) -> bytes:
+
+def generate_word_document(staff_records: List[Dict[str, Any]], excel_name: str = "") -> bytes:
     """
     Generates a single Word document (Staff_ID_Proof.docx) containing all staff proof cards,
     formatted as a 2×6 grid (12 cards per A4 page: 6 rows × 2 columns), with a top bilingual
-    disclaimer (Tamil left, English right) on each and every page.
+    disclaimer (Tamil left, English right) and the Excel file name centered between the
+    disclaimer and proof cards on each and every page.
     """
     doc = docx.Document()
     
@@ -104,19 +121,19 @@ def generate_word_document(staff_records: List[Dict[str, Any]]) -> bytes:
     section = doc.sections[0]
     section.page_width = Inches(8.27)
     section.page_height = Inches(11.69)
-    section.top_margin = Inches(0.80)
-    section.bottom_margin = Inches(0.20)
+    section.top_margin = Inches(0.85)
+    section.bottom_margin = Inches(0.18)
     section.left_margin = Inches(0.40)
     section.right_margin = Inches(0.40)
-    section.header_distance = Inches(0.18)
+    section.header_distance = Inches(0.12)
     
     # Compute card dimensions for a 6‑row × 2‑column grid (12 cards per A4 page)
     usable_width = Inches(8.27) - Inches(0.40) * 2  # 7.47 inches
     CARD_WIDTH = usable_width / 2
     CARD_HEIGHT = Inches(1.70)  # 6 rows @ 1.70 in = 10.20 in (fits comfortably in 10.69 in printable height)
     
-    # Build top bilingual disclaimer on every page
-    build_page_disclaimer_header(section, usable_width)
+    # Build top bilingual disclaimer and excel name between disclaimer and proof
+    build_page_disclaimer_header(section, usable_width, excel_name=excel_name)
     
     # Remove default initial blank paragraph created by docx.Document()
     if doc.paragraphs:

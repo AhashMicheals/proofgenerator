@@ -35,10 +35,10 @@ def test_full_pipeline():
     for w in summary['warnings']:
         print("Warning:", w.encode('ascii', 'replace').decode('ascii'))
     
-    print("Generating Word Document...")
-    docx_bytes = generate_word_document(processed_records)
-    
     excel_base_name = os.path.splitext(os.path.basename(excel_path))[0]
+    print(f"Generating Word Document with Excel title: '{excel_base_name}'...")
+    docx_bytes = generate_word_document(processed_records, excel_name=excel_base_name)
+    
     out_docx_path = os.path.join(output_dir, f"{excel_base_name}.docx")
     with open(out_docx_path, "wb") as f:
         f.write(docx_bytes)

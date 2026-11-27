@@ -232,12 +232,18 @@ def main():
         st.session_state.pop("docx_generated", None)
         st.session_state.pop("docx_filename", None)
 
+    excel_title = st.text_input(
+        "Proof Header Title (Between Disclaimer & Proof Cards)",
+        value=excel_base_name,
+        help="The uploaded Excel name is written centered between the top disclaimer banner and the proof cards on every page."
+    )
+
     gen_btn = st.button("Generate Word Proof Document", key="gen_btn")
     
     if gen_btn:
         # Generate a Word document with 12 proof cards per A4 page in a 2×6 grid
         with st.spinner("Generating 2×6 grid (12 cards per A4 page) Word Proof Document..."):
-            docx_bytes = generate_word_document(processed_records)
+            docx_bytes = generate_word_document(processed_records, excel_name=excel_title)
             st.session_state["docx_bytes"] = docx_bytes
             st.session_state["docx_generated"] = True
             st.session_state["docx_filename"] = download_filename
@@ -246,7 +252,7 @@ def main():
         pages_count = (len(processed_records) + 11) // 12
         st.success("✓ Word document generated successfully!")
         current_name = st.session_state.get("docx_filename", download_filename)
-        st.info(f"**Total Records:** {len(processed_records)} | **Pages Created:** {pages_count} (12 proof cards per A4 page in 2×6 grid) | **Output File:** `{current_name}`")
+        st.info(f"**Total Records:** {len(processed_records)} | **Pages Created:** {pages_count} (12 proof cards per A4 page in 2×6 grid) | **Title:** `{excel_title}` | **Output File:** `{current_name}`")
 
         st.download_button(
             label=f"Download {current_name}",
